@@ -1,0 +1,107 @@
+{
+  "trained_at": "2026-12-14T06:13:24.118740+00:00",
+  "best_model": "Gradient Boosting",
+  "split": {
+    "train_size": 1920,
+    "test_size": 480,
+    "train_ratio": 0.8,
+    "test_ratio": 0.2,
+    "stratified": true
+  },
+  "dataset": {
+    "source_name": "Starter URL Dataset (PhiUSIIL-proportioned)",
+    "total_urls": 2400,
+    "legitimate_count": 1373,
+    "phishing_count": 1027,
+    "legitimate_pct": 57.21,
+    "phishing_pct": 42.79
+  },
+  "feature_names": [
+    "url_length",
+    "domain_length",
+    "path_length",
+    "query_length",
+    "count_at",
+    "count_hyphen",
+    "count_question",
+    "count_equal",
+    "count_dot",
+    "count_slash",
+    "count_underscore",
+    "count_percent",
+    "count_digits",
+    "digit_ratio",
+    "domain_digit_count",
+    "has_lookalike_digits",
+    "is_https",
+    "has_ip_address",
+    "has_port",
+    "subdomain_count",
+    "tld_length",
+    "is_suspicious_tld",
+    "keyword_count",
+    "has_suspicious_keyword"
+  ],
+  "models": [
+    {
+      "name": "Logistic Regression",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "true_positive": 205,
+        "false_negative": 0,
+        "false_positive": 0,
+        "true_negative": 275
+      },
+      "is_best": false
+    },
+    {
+      "name": "Decision Tree",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "true_positive": 205,
+        "false_negative": 0,
+        "false_positive": 0,
+        "true_negative": 275
+      },
+      "is_best": false
+    },
+    {
+      "name": "Random Forest",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "true_positive": 205,
+        "false_negative": 0,
+        "false_positive": 0,
+        "true_negative": 275
+      },
+      "is_best": false
+    },
+    {
+      "name": "Gradient Boosting",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "true_positive": 205,
+        "false_negative": 0,
+        "false_positive": 0,
+        "true_negative": 275
+      },
+      "is_best": true
+    }
+  ]
+}

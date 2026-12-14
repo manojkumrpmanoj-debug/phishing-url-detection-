@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phishing URL Detection Using Machine Learning</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <span class="eyebrow">ML Security Classifier · UCI PhiUSIIL Pipeline</span>
+        <h1>Phishing URL Detection Using Machine Learning</h1>
+        <p class="subtitle">
+          Classifying links as <strong>SAFE</strong> or <strong>PHISHING</strong> from their structure in milliseconds, with calibrated probability scores.
+        </p>
+      </div>
+      <div class="hero-badge" aria-hidden="true">
+        <div class="fish-circle">
+          <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+            <path d="M12 20L24 32L12 44C14 38 14 26 12 20Z" fill="#FFFFFF"/>
+            <path d="M22 32C28 19 46 19 54 32C46 45 28 45 22 32Z" fill="#FFFFFF"/>
+            <circle cx="43" cy="31" r="2.6" fill="#E85D35"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- URL Scanner Card -->
+    <section class="card scanner-card">
+      <div class="section-head">
+        <h2>Inspect Any URL</h2>
+        <span id="model-pill" class="pill">Loading model...</span>
+      </div>
+
+      <form id="scan-form" class="scan-form">
+        <input
+          id="url-input"
+          type="text"
+          placeholder="Paste a URL, e.g. http://secure-login.paypa1-verify.com/update/account?id=48213"
+          autocomplete="off"
+          required
+        />
+        <button id="scan-btn" type="submit">Scan URL</button>
+      </form>
+
+      <div class="quick-examples">
+        <span>Try example:</span>
+        <button type="button" class="chip" data-url="http://secure-login.paypa1-verify.com/update/account?id=48213">Look-alike PayPal</button>
+        <button type="button" class="chip" data-url="http://192.168.45.12/paypal-login/verify?id=901">IP Host Phish</button>
+        <button type="button" class="chip" data-url="https://www.google.com">Google (Safe)</button>
+        <button type="button" class="chip" data-url="https://github.com/login">GitHub Login (Safe)</button>
+      </div>
+
+      <div id="error-box" class="error-box hidden"></div>
+
+      <!-- Prediction Result -->
+      <div id="result-panel" class="result-panel hidden">
+        <div class="verdict-row">
+          <div>
+            <span id="verdict-badge" class="verdict-badge">SAFE</span>
+            <p id="verdict-url" class="verdict-url"></p>
+          </div>
+          <div class="score-block">
+            <div class="score-value" id="phish-score">0%</div>
+            <div class="score-label">Phishing Risk Score</div>
+          </div>
+        </div>
+
+        <div class="meter-track">
+          <div id="meter-fill" class="meter-fill"></div>
+        </div>
+
+        <div class="meta-strip">
+          <span>Safe Probability: <strong id="safe-prob">—</strong></span>
+          <span>Inference Time: <strong id="latency-ms">—</strong></span>
+          <span>Active Classifier: <strong id="active-model">—</strong></span>
+        </div>
+
+        <div class="anatomy-grid">
+          <div class="subcard">
+            <h3>Detected Risk Signals</h3>
+            <ul id="signals-list" class="signals-list"></ul>
+          </div>
+          <div class="subcard">
+            <h3>Extracted URL Features</h3>
+            <div id="features-grid" class="features-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dataset & Model Evaluation Section -->
+    <section class="grid-two">
+      <div class="card">
+        <h2>Dataset &amp; Pipeline</h2>
+        <p id="dataset-summary" class="muted">Loading dataset details...</p>
+        <div class="stat-cards">
+          <div class="stat-box">
+            <span class="stat-num" id="total-urls">—</span>
+            <span class="stat-desc">Total URLs</span>
+          </div>
+          <div class="stat-box safe-accent">
+            <span class="stat-num" id="legit-urls">—</span>
+            <span class="stat-desc">Legitimate</span>
+          </div>
+          <div class="stat-box phish-accent">
+            <span class="stat-num" id="phish-urls">—</span>
+            <span class="stat-desc">Phishing</span>
+          </div>
+        </div>
+        <p class="footnote">
+          Reference benchmark: UCI PhiUSIIL Phishing URL Dataset (235,795 URLs — 57% legitimate, 43% phishing), split 80/20 stratified.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Confusion Matrix</h2>
+          <select id="cm-model-select" aria-label="Select classifier for confusion matrix"></select>
+        </div>
+        <div class="cm-grid">
+          <div class="cm-cell cm-tp">
+            <span class="cm-title">True Positive</span>
+            <strong id="cm-tp">—</strong>
+            <span class="cm-sub">Phishing caught</span>
+          </div>
+          <div class="cm-cell cm-fn">
+            <span class="cm-title">False Negative</span>
+            <strong id="cm-fn">—</strong>
+            <span class="cm-sub">Phishing missed</span>
+          </div>
+          <div class="cm-cell cm-fp">
+            <span class="cm-title">False Positive</span>
+            <strong id="cm-fp">—</strong>
+            <span class="cm-sub">Safe site blocked</span>
+          </div>
+          <div class="cm-cell cm-tn">
+            <span class="cm-title">True Negative</span>
+            <strong id="cm-tn">—</strong>
+            <span class="cm-sub">Safe site allowed</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Classifier Comparison Table -->
+    <section class="card">
+      <h2>Classifiers Compared</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Classifier</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1 Score</th>
+              <th>ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody id="models-tbody">
+            <tr><td colspan="6" class="muted">Loading classifier metrics...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Phishing URL Detection Using Machine Learning</span>
+      <span>MANOJ KUMAR P | Reg. No: 2023BCSE07AED387</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
